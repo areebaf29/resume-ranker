@@ -19,6 +19,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--csv", help="Also write the ranking to this CSV file")
     args = ap.parse_args(argv)
 
+    if args.top < 1:
+        print("resume-ranker: --top must be a positive integer", file=sys.stderr)
+        return 2
+
     t0 = time.perf_counter()
     names, texts = load_folder(args.resumes)
     if not texts:
@@ -39,12 +43,17 @@ def main(argv: list[str] | None = None) -> int:
         print(f"      missing: {', '.join(r.missing_skills) or '-'}")
     print(f"\n{len(texts)} resumes | read {t1-t0:.2f}s | index {t2-t1:.2f}s | rank {1000*(t3-t2):.1f}ms")
     if args.csv:
-        with open(args.csv, "w", newline="", encoding="utf-8") as f:
-            w = csv.writer(f)
-            w.writerow(["rank", "resume", "score", "text", "skills", "experience", "matched", "missing"])
-            for r in results:
-                w.writerow([r.rank, r.name, f"{r.score:.4f}", f"{r.text_score:.4f}", f"{r.skill_score:.4f}",
-                            f"{r.experience_score:.2f}", "; ".join(r.matched_skills), "; ".join(r.missing_skills)])
+        try:
+            with open(args.csv, "w", newline="", encoding="utf-8") as f:
+                w = csv.writer(f)
+                w.writerow(["rank", "resume", "score", "text", "skills", "experience", "matched", "missing"])
+                for r in results:
+                    w.writerow([r.rank, r.name, f"{r.score:.4f}", f"{r.text_score:.4f}", f"{r.skill_score:.4f}",
+                                f"{r.experience_score:.2f}", "; ".join(r.matched_skills), "; ".join(r.missing_skills)])
+        except OSError as exc:
+            # A bad --csv path should say so, not end in a traceback.
+            print(f"resume-ranker: cannot write {args.csv}: {exc.strerror or exc}", file=sys.stderr)
+            return 2
     return 0
 
 
