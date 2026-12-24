@@ -30,6 +30,11 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     t1 = time.perf_counter()
     jd = read_text(Path(args.job))
+    if not jd.strip():
+        # An empty job description ranks every resume at zero, which looks like a
+        # result but carries no signal.
+        print(f"resume-ranker: {args.job} is empty", file=sys.stderr)
+        return 2
     ranker = ResumeRanker().fit(texts, names)
     t2 = time.perf_counter()
     results = ranker.rank(jd, top_k=args.top)
