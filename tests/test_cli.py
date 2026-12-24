@@ -49,3 +49,12 @@ def test_an_empty_resume_folder_exits_one(tmp_path, capsys):
     empty.mkdir()
     assert main(["--resumes", str(empty), "--job", JOB]) == 1
     assert "No readable resumes" in capsys.readouterr().err
+
+
+def test_an_empty_job_description_is_rejected(tmp_path, capsys):
+    # Ranking against an empty file gives every resume a zero score, which looks
+    # like a result but is not one.
+    blank = tmp_path / "jd.txt"
+    blank.write_text("   \n\n", encoding="utf-8")
+    assert main(["--resumes", RESUMES, "--job", str(blank)]) == 2
+    assert "is empty" in capsys.readouterr().err
