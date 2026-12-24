@@ -108,13 +108,14 @@ Speed on a single CPU core (indexing includes skill extraction):
 
 ## Tests
 
-33 tests cover: skill extraction with symbols (C++, C#, node.js), ranking order
+34 tests cover: skill extraction with symbols (C++, C#, node.js), ranking order
 and explanations, empty/unmatched job text, empty resume list, bad inputs,
 unreadable/empty/unsupported files, no-resumes CLI exit, negated skills,
 unrelated numbers vs years, PII redaction, top-k/rebuild stability, reading
 text and Markdown files, folder loading order and subfolders, and the warnings
 printed for empty or unreadable files, and the CLI rejecting a non-positive
---top or an unwritable --csv path with a message instead of a traceback.
+--top or an unwritable --csv path with a message instead of a traceback, and an
+empty job description being refused rather than scoring everything zero.
 
 ```bash
 python -m pytest -q
