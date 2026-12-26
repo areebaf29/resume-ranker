@@ -103,3 +103,16 @@ def test_redact_pii_keeps_the_rest_of_the_text():
 def test_redact_pii_leaves_text_without_pii_untouched():
     text = "Skills: Python, SQL, Spark. Two projects shipped."
     assert redact_pii(text) == text
+
+
+def test_redact_pii_keeps_employment_date_ranges():
+    """A date range is content: blanking it deleted years of experience."""
+    for text in ("Software Engineer, 2019 - 2021 at Acme", "Analyst, 12/2020 - 03/2022"):
+        assert redact_pii(text) == text
+
+
+def test_read_text_recovers_a_windows_encoded_file(tmp_path):
+    """A cp1252 file used to lose every accented letter on the way in."""
+    p = tmp_path / "cv.txt"
+    p.write_bytes("Resume of Rene: caf\u00e9, na\u00efve, 3 years".encode("cp1252"))
+    assert read_text(p) == "Resume of Rene: caf\u00e9, na\u00efve, 3 years"
