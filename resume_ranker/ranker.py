@@ -92,6 +92,8 @@ class ResumeRanker:
         scores, parts = self.score_all(job_description)
         n = len(scores)
         k = min(top_k, n)
+        if k <= 0:  # nothing asked for; np.partition would index past the end
+            return []
         # Keep every document tied with the k-th score, then order by (score desc, index asc),
         # so the result is identical for any top_k and does not depend on partition order.
         kth = np.partition(scores, n - k)[n - k]
