@@ -112,3 +112,9 @@ def test_cli_no_resumes(tmp_path):
     (tmp_path / "jd.txt").write_text("python")
     (tmp_path / "r").mkdir()
     assert main(["--resumes", str(tmp_path / "r"), "--job", str(tmp_path / "jd.txt")]) == 1
+
+
+def test_zero_top_k_returns_nothing_instead_of_crashing():
+    r = ResumeRanker().fit([WEAK, MID])
+    assert r.rank(JD, top_k=0) == []
+    assert r.rank(JD, top_k=-3) == []
