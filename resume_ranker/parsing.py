@@ -7,11 +7,25 @@ from pathlib import Path
 SUPPORTED = {".txt", ".md", ".pdf", ".docx"}
 
 
+def _decode(data: bytes) -> str:
+    """UTF-8 first, then cp1252, which is what a Windows-saved resume uses.
+
+    Reading with errors="ignore" silently deleted every accented letter, so a
+    name or a skill spelled with one arrived at the scorer as a different word.
+    """
+    for encoding in ("utf-8", "cp1252"):
+        try:
+            return data.decode(encoding)
+        except UnicodeDecodeError:
+            continue
+    return data.decode("utf-8", errors="replace")
+
+
 def read_text(path: str | Path) -> str:
     path = Path(path)
     ext = path.suffix.lower()
     if ext in (".txt", ".md"):
-        return path.read_text(encoding="utf-8", errors="ignore")
+        return _decode(path.read_bytes())
     if ext == ".pdf":
         from pypdf import PdfReader
 
@@ -73,6 +87,20 @@ def max_years(text: str) -> float:
     return float(max(vals)) if vals else 0.0
 
 
+# A phone number carries at least this many digits. The pattern alone also
+# matches an employment date range, which is real content: "2019 - 2021" is
+# eight digits, a number anyone writes down is ten or twelve.
+MIN_PHONE_DIGITS = 9
+
+
+def _blank_phone(match: re.Match) -> str:
+    return " " if sum(ch.isdigit() for ch in match.group(0)) >= MIN_PHONE_DIGITS else match.group(0)
+
+
 def redact_pii(text: str) -> str:
-    """Remove emails, phone numbers and profile URLs. Names are not detected."""
-    return _PHONE.sub(" ", _URL.sub(" ", _EMAIL.sub(" ", text)))
+    """Remove emails, phone numbers and profile URLs. Names are not detected.
+
+    Date ranges such as "2019 - 2021" are left alone: they look like a phone
+    number to the pattern but they are employment history.
+    """
+    return _PHONE.sub(_blank_phone, _URL.sub(" ", _EMAIL.sub(" ", text)))
