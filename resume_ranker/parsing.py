@@ -79,7 +79,7 @@ def max_years(text: str) -> float:
     "3 years of experience" counts. "founded 20 years ago" or "10 years old" does
     not, because the sentence has no experience wording. Still a rough signal.
     """
-    vals = []
+    vals: list[int] = []
     for sent in re.split(r"[.\n;]", text):
         if _EXP_CONTEXT.search(sent):
             vals.extend(int(m.group(1)) for m in _YEARS.finditer(sent))
