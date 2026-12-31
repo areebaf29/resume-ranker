@@ -108,7 +108,7 @@ Speed on a single CPU core (indexing includes skill extraction):
 
 ## Tests
 
-37 tests cover: skill extraction with symbols (C++, C#, node.js), ranking order
+42 tests cover: skill extraction with symbols (C++, C#, node.js), ranking order
 and explanations, empty/unmatched job text, empty resume list, bad inputs,
 unreadable/empty/unsupported files, no-resumes CLI exit, negated skills,
 unrelated numbers vs years, PII redaction that keeps employment date ranges,
